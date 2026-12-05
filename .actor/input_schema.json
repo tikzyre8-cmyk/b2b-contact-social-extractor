@@ -1,0 +1,87 @@
+{
+  "title": "B2B Contact, Email, Phone & Social Profile Extractor Input",
+  "description": "Extract verified emails (role vs. personal), normalized phone numbers, social profile URLs, company name, meta description, and JSON-LD Organization/LocalBusiness contact data from company websites.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Domains or URLs",
+      "type": "array",
+      "description": "List of company domains or URLs to crawl (e.g. apify.com, https://posthog.com/about). Inputs are automatically normalized and deduplicated.",
+      "editor": "stringList",
+      "prefill": [
+        "apify.com",
+        "posthog.com",
+        "basecamp.com",
+        "supabase.com",
+        "resend.com"
+      ],
+      "default": [
+        "apify.com",
+        "posthog.com",
+        "basecamp.com",
+        "supabase.com",
+        "resend.com"
+      ],
+      "sectionCaption": "1. Target Domains",
+      "sectionDescription": "Provide raw domains or full URLs. Leading www., paths, and duplicates are normalized automatically."
+    },
+    "maxDomains": {
+      "title": "Max Domains (Cost Cap)",
+      "type": "integer",
+      "description": "Maximum number of unique domains to crawl in this run. Acts as a strict Pay-Per-Event spending cap.",
+      "default": 50,
+      "prefill": 50,
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "maxPagesPerDomain": {
+      "title": "Max Pages Per Domain",
+      "type": "integer",
+      "description": "Maximum pages crawled per domain, starting with the homepage plus auto-discovered /contact, /contact-us, /about, /about-us, /team, /imprint, and /legal pages.",
+      "default": 4,
+      "prefill": 4,
+      "minimum": 1,
+      "maximum": 10,
+      "sectionCaption": "2. Crawl Scope & Extraction",
+      "sectionDescription": "Control how many high-value contact/about pages to inspect per domain and which enrichment blocks to include."
+    },
+    "includeSubpages": {
+      "title": "Auto-Discover High-Value Subpages",
+      "type": "boolean",
+      "description": "Crawl auto-discovered and standard /contact, /about, /team, /imprint, and /legal pages up to maxPagesPerDomain. Disable for homepage-only extraction.",
+      "default": true
+    },
+    "includeStructuredData": {
+      "title": "Extract JSON-LD Organization & Address Metadata",
+      "type": "boolean",
+      "description": "Parse Organization and LocalBusiness JSON-LD schemas for legal name, postal address, founding date, and structured contactPoints.",
+      "default": true
+    },
+    "includeDetailedMatches": {
+      "title": "Include Source-Tagged Contact Arrays",
+      "type": "boolean",
+      "description": "Include emailsDetailed (with role/personal classification & source URLs) and phonesDetailed. Disable for ultra-compact MCP/LLM payloads.",
+      "default": true,
+      "sectionCaption": "3. Output & Performance Controls",
+      "sectionDescription": "Tune payload size, domain concurrency, and strict per-request HTTP timeouts."
+    },
+    "concurrency": {
+      "title": "Domain Concurrency",
+      "type": "integer",
+      "description": "Maximum number of domains crawled in parallel.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 25
+    },
+    "timeoutMs": {
+      "title": "Per-Request Timeout (ms)",
+      "type": "integer",
+      "description": "Strict HTTP timeout in milliseconds per page request so dead or slow domains never stall the batch.",
+      "default": 8000,
+      "minimum": 2000,
+      "maximum": 30000
+    }
+  },
+  "required": ["domains"]
+}

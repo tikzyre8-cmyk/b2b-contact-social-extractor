@@ -1,0 +1,68 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string", "title": "Domain" },
+      "inputValue": { "type": "string", "title": "Original Input" },
+      "reachable": { "type": "boolean", "title": "Reachable" },
+      "httpStatusCode": { "type": ["integer", "null"], "title": "HTTP Status" },
+      "finalUrl": { "type": ["string", "null"], "title": "Final URL" },
+      "companyName": { "type": ["string", "null"], "title": "Company Name" },
+      "metaDescription": { "type": ["string", "null"], "title": "Meta Description" },
+      "primaryEmail": { "type": ["string", "null"], "title": "Primary Email" },
+      "emails": { "type": "array", "title": "All Emails" },
+      "roleEmails": { "type": "array", "title": "Role-Based Emails" },
+      "personalEmails": { "type": "array", "title": "Personal/General Emails" },
+      "emailsDetailed": { "type": "array", "title": "Emails With Role Tags & Sources" },
+      "phones": { "type": "array", "title": "Phone Numbers" },
+      "phonesDetailed": { "type": "array", "title": "Phones With Sources" },
+      "linkedinUrl": { "type": ["string", "null"], "title": "LinkedIn URL" },
+      "twitterUrl": { "type": ["string", "null"], "title": "X / Twitter URL" },
+      "socials": { "type": "object", "title": "Social Profiles (7 Networks)" },
+      "socialLinksCount": { "type": "integer", "title": "Social Links Count" },
+      "structuredData": { "type": ["object", "null"], "title": "JSON-LD Organization & Address" },
+      "pagesCrawledCount": { "type": "integer", "title": "Pages Crawled" },
+      "pagesCrawled": { "type": "array", "title": "Crawled URLs" },
+      "crawlDurationMs": { "type": "integer", "title": "Duration (ms)" },
+      "errors": { "type": "array", "title": "Errors" },
+      "extractedAt": { "type": "string", "title": "Extracted At" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "B2B Contacts & Socials Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "reachable",
+          "companyName",
+          "primaryEmail",
+          "emails",
+          "phones",
+          "linkedinUrl",
+          "twitterUrl",
+          "socialLinksCount",
+          "pagesCrawledCount",
+          "finalUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "reachable": { "label": "Reachable", "format": "boolean" },
+          "companyName": { "label": "Company", "format": "text" },
+          "primaryEmail": { "label": "Primary Email", "format": "text" },
+          "emails": { "label": "Emails", "format": "array" },
+          "phones": { "label": "Phones", "format": "array" },
+          "linkedinUrl": { "label": "LinkedIn", "format": "link" },
+          "twitterUrl": { "label": "X / Twitter", "format": "link" },
+          "socialLinksCount": { "label": "Socials", "format": "number" },
+          "pagesCrawledCount": { "label": "Pages", "format": "number" },
+          "finalUrl": { "label": "Final URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

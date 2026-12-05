@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "b2b-contact-social-extractor",
+  "title": "B2B Contact, Email, Phone & Social Profile Extractor",
+  "description": "Fast, zero-browser B2B lead enrichment API that crawls homepages plus /contact, /about, /team, and /imprint pages in 128 MB RAM to extract deduplicated emails (role vs. personal), phones, 7 social networks, company metadata, and JSON-LD addresses.",
+  "version": "1.0",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512,
+  "categories": ["LEAD_GENERATION", "MARKETING", "AI"],
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}
