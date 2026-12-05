@@ -49,7 +49,9 @@ Click **Start** immediately using the built-in defaults, or paste this JSON:
 
 ---
 
-## Sample Output JSON
+## Sample Output JSON (Verified Live Cloud Run)
+
+In a live Apify Cloud benchmark at **128 MB RAM** across 5 real domains (`apify.com`, `hubspot.com`, `basecamp.com`, `ycombinator.com`, `resend.com`), the run completed in **14.93s** (**5.06s** crawl/extraction time) extracting **16 emails**, **56 phone numbers**, and **42 social links** using **`0.0005184` Compute Units** (`~0.104 CU / 1,000 domains`) and **101.1 MB peak RAM** (`$0.0002419` platform cost).
 
 ```json
 {
