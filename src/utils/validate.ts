@@ -164,6 +164,14 @@ export function normalizeDomain(rawInput: string): { domain: string; apexDomain:
   };
 }
 
+export const DEFAULT_DOMAINS: readonly string[] = [
+  'apify.com',
+  'posthog.com',
+  'basecamp.com',
+  'supabase.com',
+  'resend.com',
+];
+
 /**
  * Validates and normalizes Actor input, deduplicating domains and applying maxDomains cap.
  */
@@ -186,29 +194,30 @@ export function validateInput(
     input.includeStructuredData === undefined ? true : Boolean(input.includeStructuredData);
   const includeDetailedMatches =
     input.includeDetailedMatches === undefined ? true : Boolean(input.includeDetailedMatches);
-  const concurrency = parseOptionalInt(input.concurrency, 'concurrency', 1, 15) ?? 4;
+  const concurrency = parseOptionalInt(input.concurrency, 'concurrency', 1, 12) ?? 3;
   const timeoutMs = parseOptionalInt(input.timeoutMs, 'timeoutMs', 2000, 30000) ?? 8000;
 
   const targets: NormalizedTarget[] = [];
   const seen = new Set<string>();
 
-  if (input.domains !== undefined) {
-    if (!Array.isArray(input.domains)) {
-      throw new InputValidationError(
-        'Invalid "domains": expected an array of domains or URLs, e.g. ["apify.com", "https://posthog.com"].',
-      );
-    }
+  const domainEntries: DomainEntry[] | undefined =
+    input.domains !== undefined ? input.domains : [...DEFAULT_DOMAINS];
 
-    input.domains.forEach((entry, idx) => {
-      const rawValue = extractEntryString(entry, idx);
-      if (!rawValue) return;
-      const { domain, apexDomain } = normalizeDomain(rawValue);
-      if (!seen.has(domain)) {
-        seen.add(domain);
-        targets.push({ inputValue: rawValue, domain, apexDomain });
-      }
-    });
+  if (!Array.isArray(domainEntries)) {
+    throw new InputValidationError(
+      'Invalid "domains": expected an array of domains or URLs, e.g. ["apify.com", "https://posthog.com"].',
+    );
   }
+
+  domainEntries.forEach((entry, idx) => {
+    const rawValue = extractEntryString(entry, idx);
+    if (!rawValue) return;
+    const { domain, apexDomain } = normalizeDomain(rawValue);
+    if (!seen.has(domain)) {
+      seen.add(domain);
+      targets.push({ inputValue: rawValue, domain, apexDomain });
+    }
+  });
 
   return {
     targets: targets.slice(0, maxDomains),

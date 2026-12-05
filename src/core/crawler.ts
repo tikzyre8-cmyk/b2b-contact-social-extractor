@@ -139,6 +139,8 @@ async function crawlSingleDomain(
     target.apexDomain,
     { includeStructuredData: options.includeStructuredData },
   );
+  // Release large raw HTML string immediately so V8 GC can reclaim memory before crawling subpages.
+  homepageFetch.html = null;
 
   const crawledPages: PageExtractionResult[] = [homepageParsed];
   const visitedKeys = new Set<string>([
@@ -147,47 +149,56 @@ async function crawlSingleDomain(
   ]);
 
   if (options.includeSubpages && options.maxPagesPerDomain > 1) {
-    const baseOrigin = new URL(homepageFetch.finalUrl).origin;
-    const candidateQueue: string[] = [];
-    const queuedKeys = new Set<string>(visitedKeys);
-
-    const enqueueCandidate = (candidateUrl: string) => {
-      const key = normalizePathKey(candidateUrl);
-      if (queuedKeys.has(key)) return;
-      queuedKeys.add(key);
-      candidateQueue.push(candidateUrl);
-    };
-
-    // Prioritize auto-discovered high-value links from homepage first
-    for (const link of homepageParsed.discoveredLinks) {
-      enqueueCandidate(link);
-    }
-    // Add standard fallback high-value paths in case nav links omit them
-    for (const path of STANDARD_HIGH_VALUE_PATHS) {
-      enqueueCandidate(`${baseOrigin}${path}`);
+    let baseOrigin: string | null = null;
+    try {
+      baseOrigin = new URL(homepageFetch.finalUrl).origin;
+    } catch {
+      baseOrigin = null;
     }
 
-    const maxExtraPages = options.maxPagesPerDomain - 1;
-    const maxAttempts = Math.min(candidateQueue.length, maxExtraPages + 4);
-    let successfulSubpages = 0;
+    if (baseOrigin) {
+      const candidateQueue: string[] = [];
+      const queuedKeys = new Set<string>(visitedKeys);
 
-    // Fetch subpages sequentially per domain so large HTML buffers never pile up in 128 MB RAM
-    for (let idx = 0; idx < maxAttempts && successfulSubpages < maxExtraPages; idx++) {
-      const res = await fetchHtmlPage(candidateQueue[idx], options.timeoutMs);
-      const finalKey = normalizePathKey(res.finalUrl);
-      if (res.ok && res.html && !visitedKeys.has(finalKey)) {
-        visitedKeys.add(finalKey);
-        crawledPages.push(
-          extractPageContacts(
-            res.html,
-            res.requestedUrl,
-            res.finalUrl,
-            res.statusCode ?? 200,
-            target.apexDomain,
-            { includeStructuredData: options.includeStructuredData },
-          ),
-        );
-        successfulSubpages += 1;
+      const enqueueCandidate = (candidateUrl: string) => {
+        const key = normalizePathKey(candidateUrl);
+        if (queuedKeys.has(key)) return;
+        queuedKeys.add(key);
+        candidateQueue.push(candidateUrl);
+      };
+
+      // Prioritize auto-discovered high-value links from homepage first
+      for (const link of homepageParsed.discoveredLinks) {
+        enqueueCandidate(link);
+      }
+      // Add standard fallback high-value paths in case nav links omit them
+      for (const path of STANDARD_HIGH_VALUE_PATHS) {
+        enqueueCandidate(`${baseOrigin}${path}`);
+      }
+
+      const maxExtraPages = options.maxPagesPerDomain - 1;
+      const maxAttempts = Math.min(candidateQueue.length, maxExtraPages + 4);
+      let successfulSubpages = 0;
+
+      // Fetch subpages sequentially per domain so large HTML buffers never pile up in 128 MB RAM
+      for (let idx = 0; idx < maxAttempts && successfulSubpages < maxExtraPages; idx++) {
+        const res = await fetchHtmlPage(candidateQueue[idx], options.timeoutMs);
+        const finalKey = normalizePathKey(res.finalUrl);
+        if (res.ok && res.html && !visitedKeys.has(finalKey)) {
+          visitedKeys.add(finalKey);
+          crawledPages.push(
+            extractPageContacts(
+              res.html,
+              res.requestedUrl,
+              res.finalUrl,
+              res.statusCode ?? 200,
+              target.apexDomain,
+              { includeStructuredData: options.includeStructuredData },
+            ),
+          );
+          successfulSubpages += 1;
+        }
+        res.html = null;
       }
     }
   }

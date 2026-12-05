@@ -4,7 +4,7 @@ Extract **verified, deduplicated emails (tagged `role` vs. `personal`)**, **norm
 
 Built by **Apex Automation Labs** for **B2B lead enrichment**, **CRM data hygiene**, **n8n & Make.com pipelines**, and **AI sales & research agents (MCP)**.
 
-### Verified Apify Cloud Benchmark (128 MB RAM)
+## Verified Apify Cloud Benchmark (128 MB RAM)
 - **Live Cloud Run (`fOnauD1P07OMfSuCB`):** Crawled 5 real B2B domains (`apify.com`, `hubspot.com`, `basecamp.com`, `ycombinator.com`, `resend.com` including contact/about/legal subpages) in **14.93s total** (**5.06s** extraction time), extracting **16 emails**, **56 phone numbers**, and **42 social links**.
 - **Memory Footprint:** **101.1 MB peak RAM** (`106,041,344` bytes) inside a `128 MB` container.
 - **Compute Efficiency:** **`0.0005184` Compute Units** (`~0.1037 CU / 1,000 domains`, **\$0.000242** platform cost, **97.6%–99.0% net compute margin**).
@@ -27,7 +27,7 @@ Built by **Apex Automation Labs** for **B2B lead enrichment**, **CRM data hygien
 
 ## Key Capabilities & Smart Multi-Page Discovery
 
-- **Smart High-Value Subpage Discovery:** Crawls each domain's homepage plus auto-discovered `/contact`, `/contact-us`, `/about`, `/about-us`, `/team`, `/imprint`, and `/legal` pages (up to `maxPagesPerDomain`, default `4`) using bounded 1.2 MB HTML streaming and strict timeouts.
+- **Smart High-Value Subpage Discovery:** Crawls each domain's homepage plus auto-discovered `/contact`, `/contact-us`, `/about`, `/about-us`, `/team`, `/imprint`, and `/legal` pages (up to `maxPagesPerDomain`, default `4`) using bounded 550 KB HTML streaming and strict timeouts.
 - **Zero-Noise Email Classification:** Extracts `mailto:` links, visible text, JSON-LD `email`, and Cloudflare `data-cfemail`, filters false positives, and tags every address as **`role`** (`sales`, `support`, `info`, `press`, `hr`, `legal`, `security`, `billing`, `marketing`, `partnership`, `executive`) or **`personal`**.
 - **7-Network Social Canonicalization:** Deduplicates profile links across `<a>`, `<meta>`, and JSON-LD `sameAs` for all 7 major networks.
 - **Structured `Organization` / `LocalBusiness` JSON-LD:** Extracts `legalName`, `streetAddress`, `postalCode`, `addressCountry`, `foundingDate`, and `contactPoints`.
@@ -52,7 +52,7 @@ Click **Start** immediately using the built-in defaults, or paste this JSON:
   "includeSubpages": true,
   "includeStructuredData": true,
   "includeDetailedMatches": true,
-  "concurrency": 4,
+  "concurrency": 3,
   "timeoutMs": 8000
 }
 ```
@@ -209,10 +209,10 @@ Yes. When a site uses Cloudflare email obfuscation (`__cf_email__` / `data-cfema
 Alongside the homepage, it inspects internal navigation and footer links matching `/contact`, `/contact-us`, `/about`, `/about-us`, `/team`, `/imprint`, and `/legal`, crawling up to `maxPagesPerDomain` pages per domain.
 
 **4. Why does it keep memory under 128 MB RAM even when crawling multiple pages per domain?**  
-Each HTTP response uses bounded streaming (`1.2 MB` cap) with strict `AbortController` timeouts (`timeoutMs`) so massive assets or slow third-party widgets never blow up container memory.
+Each HTTP response uses bounded streaming (`550 KB` cap) with strict `AbortController` timeouts (`timeoutMs`) so massive assets or slow third-party widgets never blow up container memory.
 
 **5. Can I verify email deliverability (MX, SPF, DMARC) and tech stack for the same domains?**  
-Yes—pair this Actor with our [Domain Security & Tech Stack API](https://apify.com/deliberate_gratitude_shj/domain-intel-api) (`\$2.00 / 1k domains`) to check `Google Workspace` / `Microsoft 365` MX hosts, SPF/DMARC scores (`0–100`), RDAP domain age, and tech stacks.
+Yes—pair this Actor with our [Domain Security & Tech Stack API](https://apify.com/deliberate_gratitude_shj/domain-intel-api) (`$2.00 / 1k domains`) to check `Google Workspace` / `Microsoft 365` MX hosts, SPF/DMARC scores (`0–100`), RDAP domain age, and tech stacks.
 
 ---
 

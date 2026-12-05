@@ -1,0 +1,12 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Run Summary & Diagnostics Key-Value Store Schema",
+  "collections": {
+    "runSummary": {
+      "title": "Run Summary",
+      "description": "Structured B2B contact extraction summary including reachable domains, extracted emails, phones, social links, and timing metrics.",
+      "keyPrefix": "RUN_SUMMARY",
+      "contentTypes": ["application/json"]
+    }
+  }
+}

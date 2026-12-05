@@ -10,7 +10,14 @@ import {
 } from '../core/extractors.js';
 import { InputValidationError, normalizeDomain, validateInput } from '../utils/validate.js';
 
-test('normalizeDomain & validateInput normalize URLs, deduplicate, and enforce limits', () => {
+test('normalizeDomain & validateInput normalize URLs, default on {}, deduplicate, and enforce limits', () => {
+  const defaults = validateInput({});
+  assert.equal(defaults.targets.length, 5);
+  assert.equal(defaults.concurrency, 3);
+
+  const explicitEmpty = validateInput({ domains: [] });
+  assert.equal(explicitEmpty.targets.length, 0);
+
   assert.deepEqual(normalizeDomain('https://www.PostHog.com/about'), {
     domain: 'posthog.com',
     apexDomain: 'posthog.com',
