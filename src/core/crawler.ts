@@ -171,35 +171,23 @@ async function crawlSingleDomain(
     const maxAttempts = Math.min(candidateQueue.length, maxExtraPages + 4);
     let successfulSubpages = 0;
 
-    // Fetch in small batches of 2 for speed while respecting maxPagesPerDomain strictly
-    let idx = 0;
-    while (successfulSubpages < maxExtraPages && idx < maxAttempts) {
-      const remainingNeeded = maxExtraPages - successfulSubpages;
-      const batchSize = Math.min(2, remainingNeeded, maxAttempts - idx);
-      const batchUrls = candidateQueue.slice(idx, idx + batchSize);
-      idx += batchSize;
-
-      const batchResults = await Promise.all(
-        batchUrls.map((url) => fetchHtmlPage(url, options.timeoutMs)),
-      );
-
-      for (const res of batchResults) {
-        const finalKey = normalizePathKey(res.finalUrl);
-        if (res.ok && res.html && !visitedKeys.has(finalKey)) {
-          visitedKeys.add(finalKey);
-          crawledPages.push(
-            extractPageContacts(
-              res.html,
-              res.requestedUrl,
-              res.finalUrl,
-              res.statusCode ?? 200,
-              target.apexDomain,
-              { includeStructuredData: options.includeStructuredData },
-            ),
-          );
-          successfulSubpages += 1;
-          if (successfulSubpages >= maxExtraPages) break;
-        }
+    // Fetch subpages sequentially per domain so large HTML buffers never pile up in 128 MB RAM
+    for (let idx = 0; idx < maxAttempts && successfulSubpages < maxExtraPages; idx++) {
+      const res = await fetchHtmlPage(candidateQueue[idx], options.timeoutMs);
+      const finalKey = normalizePathKey(res.finalUrl);
+      if (res.ok && res.html && !visitedKeys.has(finalKey)) {
+        visitedKeys.add(finalKey);
+        crawledPages.push(
+          extractPageContacts(
+            res.html,
+            res.requestedUrl,
+            res.finalUrl,
+            res.statusCode ?? 200,
+            target.apexDomain,
+            { includeStructuredData: options.includeStructuredData },
+          ),
+        );
+        successfulSubpages += 1;
       }
     }
   }

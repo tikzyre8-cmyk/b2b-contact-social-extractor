@@ -83,6 +83,7 @@ try {
     totalPhonesExtracted: summary.totalPhonesExtracted,
     totalSocialLinksExtracted: summary.totalSocialLinksExtracted,
     durationMs: summary.durationMs,
+    rssMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
   });
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);

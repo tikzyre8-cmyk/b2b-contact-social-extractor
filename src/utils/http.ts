@@ -15,7 +15,7 @@ const DEFAULT_HEADERS = {
   'Accept-Language': 'en-US,en;q=0.9',
 };
 
-const MAX_HTML_BYTES = 1_200_000; // 1.2 MB strict cap per page to protect 128 MB RAM budget
+const MAX_HTML_BYTES = 750_000; // 750 KB cap per page to protect 128 MB RAM budget
 
 async function readBoundedText(
   body: ReadableStream<Uint8Array> | null,

@@ -186,7 +186,7 @@ export function validateInput(
     input.includeStructuredData === undefined ? true : Boolean(input.includeStructuredData);
   const includeDetailedMatches =
     input.includeDetailedMatches === undefined ? true : Boolean(input.includeDetailedMatches);
-  const concurrency = parseOptionalInt(input.concurrency, 'concurrency', 1, 25) ?? 8;
+  const concurrency = parseOptionalInt(input.concurrency, 'concurrency', 1, 15) ?? 4;
   const timeoutMs = parseOptionalInt(input.timeoutMs, 'timeoutMs', 2000, 30000) ?? 8000;
 
   const targets: NormalizedTarget[] = [];

@@ -34,7 +34,7 @@ Click **Start** immediately using the built-in defaults, or paste this JSON:
   "includeSubpages": true,
   "includeStructuredData": true,
   "includeDetailedMatches": true,
-  "concurrency": 8,
+  "concurrency": 4,
   "timeoutMs": 8000
 }
 ```

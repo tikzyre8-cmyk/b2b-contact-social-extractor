@@ -70,9 +70,9 @@
       "title": "Domain Concurrency",
       "type": "integer",
       "description": "Maximum number of domains crawled in parallel.",
-      "default": 8,
+      "default": 4,
       "minimum": 1,
-      "maximum": 25
+      "maximum": 15
     },
     "timeoutMs": {
       "title": "Per-Request Timeout (ms)",
